@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: login-deployment
+  namespace: login-k8s
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: login
+
+  template:
+    metadata:
+      labels:
+        app: login
+
+    spec:
+      containers:
+        - name: login
+          image: login-k8s:v1
+
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 80
+
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+
+            limits:
+              memory: "128Mi"
+              cpu: "300m"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+
+            initialDelaySeconds: 10
+            periodSeconds: 15

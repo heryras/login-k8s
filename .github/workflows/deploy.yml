@@ -1,0 +1,52 @@
+name: CI-CD Kubernetes
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/login-k8s:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/login-k8s:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Minikube
+    runs-on: [self-hosted, linux, x64]
+    needs: build
+
+    steps:
+      - name: Update Kubernetes Deployment
+        run: |
+          kubectl set image deployment/login-deployment \
+            login=${{ secrets.DOCKERHUB_USERNAME }}/login-k8s:${{ github.sha }} \
+            -n login-k8s
+
+      - name: Check Deployment
+        run: |
+          kubectl rollout status deployment/login-deployment \
+            -n login-k8s \
+            --timeout=120s
+
+      - name: Display Pods
+        run: |
+          kubectl get pods -n login-k8s
