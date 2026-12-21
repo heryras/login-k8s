@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hery Rasolonjatovo — Ingénieur Golang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ──────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080c14;
+  --surface:#0d1220;
+  --surface2:#131929;
+  --border:#1e2d45;
+  --accent:#3b82f6;
+  --accent2:#06b6d4;
+  --accent3:#8b5cf6;
+  --gold:#f59e0b;
+  --text:#e2e8f0;
+  --muted:#64748b;
+  --green:#10b981;
+  --orange:#f97316;
+  --font-display:'Syne',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --font-body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── CUSTOM CURSOR ─────────────────────────────────────────── */
+.cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform .1s,width .3s,height .3s,background .3s;
+  mix-blend-mode:screen;
+}
+.cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1.5px solid rgba(59,130,246,.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform .18s ease,width .3s,height .3s,border-color .3s;
+}
+body:hover .cursor{opacity:1}
+
+/* ── NOISE OVERLAY ─────────────────────────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1000;opacity:.4;
+}
+
+/* ── SCROLLBAR ──────────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px}
+
+/* ── NAV ────────────────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  background:rgba(8,12,20,.7);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(30,45,69,.5);
+  transition:padding .3s;
+}
+nav.scrolled{padding:14px 48px}
+.nav-logo{
+  font-family:var(--font-display);font-weight:800;font-size:1.1rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-.02em;
+}
+.nav-links{display:flex;gap:36px;list-style:none}
+.nav-links a{
+  font-family:var(--font-mono);font-size:.78rem;color:var(--muted);
+  text-decoration:none;letter-spacing:.06em;text-transform:uppercase;
+  transition:color .2s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-3px;
+  width:0;height:1px;background:var(--accent);transition:width .3s;
+}
+.nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{
+  font-family:var(--font-mono);font-size:.78rem;
+  padding:9px 22px;border:1px solid var(--accent);
+  color:var(--accent);background:transparent;border-radius:4px;
+  cursor:none;text-decoration:none;letter-spacing:.04em;
+  transition:background .3s,color .3s;
+}
+.nav-cta:hover{background:var(--accent);color:#fff}
+.nav-lang{
+  font-family:var(--font-mono);font-size:.78rem;
+  color:var(--muted);text-decoration:none;
+  margin-left:20px;transition:color .2s;
+}
+.nav-lang:hover{color:var(--text)}
+
+/* ── HERO ───────────────────────────────────────────────────── */
+.hero-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* Centre le contenu global */
+  padding: 80px 48px;
+  position: relative;
+  overflow: hidden;
+  width: 100%; max-width: 100%; /* Force la pleine largeur pour ne pas couper le fond */
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 50%, rgba(59,130,246,.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(139,92,246,.06) 0%, transparent 50%),
+    radial-gradient(ellipse 40% 30% at 80% 10%, rgba(6,182,212,.05) 0%, transparent 50%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px; /* INDISPENSABLE : Empêche l'écartement excessif sur 21:9 */
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr; 
+  gap: 40px;
+  align-items: center;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:.72rem;
+  color:var(--accent);letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 14px;border:1px solid rgba(59,130,246,.3);
+  border-radius:100px;background:rgba(59,130,246,.07);
+  margin-bottom:24px;
+  opacity:0;animation:fadeUp .6s .2s forwards;
+}
+.hero-badge .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.8)}}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 5vw, 5rem); /* Taille fluide selon l'écran */
+  line-height: 1;
+  margin-bottom: 24px;
+}
+.hero-title .line{
+  display:block;overflow:hidden;
+}
+.hero-title .line span{
+  display:block;
+  transform:translateY(100%);
+  animation:slideUp .7s cubic-bezier(.16,1,.3,1) forwards;
+}
+.hero-title .line:nth-child(1) span{animation-delay:.3s}
+.hero-title .line:nth-child(2) span{animation-delay:.45s;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-title .line:nth-child(3) span{animation-delay:.6s;color:var(--muted);font-size:.45em;font-weight:400;letter-spacing:0}
+
+@keyframes slideUp{to{transform:translateY(0)}}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+.hero-desc{
+  font-size:1rem;color:var(--muted);line-height:1.75;max-width:520px;
+  margin-bottom:36px;
+  opacity:0;transform:translateY(16px);
+  animation:fadeUp .6s .8s forwards;
+}
+.hero-actions{
+  display:flex;gap:16px;align-items:center;
+  opacity:0;transform:translateY(16px);
+  animation:fadeUp .6s 1s forwards;
+}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 32px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:6px;
+  font-family:var(--font-mono);font-size:.82rem;letter-spacing:.04em;
+  cursor:none;text-decoration:none;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 4px 24px rgba(59,130,246,.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(59,130,246,.45)}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 28px;background:transparent;
+  color:var(--text);border:1px solid var(--border);
+  border-radius:6px;font-family:var(--font-mono);font-size:.82rem;
+  cursor:none;text-decoration:none;letter-spacing:.04em;
+  transition:border-color .2s,background .2s;
+}
+.btn-ghost:hover{border-color:var(--accent);background:rgba(59,130,246,.07)}
+
+/* Hero photo card */
+.hero-photo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 480px; /* Taille maximale de la carte photo */
+  justify-self: end; /* Aligne la photo à droite du container interne */
+}
+@keyframes fadeIn{to{opacity:1}}
+.hero-photo-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+  /* Utilise le ratio pour que l'image ne soit JAMAIS coupée */
+  aspect-ratio: 0.82 / 1; 
+}
+.hero-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 10%; /* Ajuste pour que ton visage soit tjs visible */
+  display: block;
+}
+.hero-photo-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 50%,rgba(8,12,20,.9) 100%);
+}
+.hero-photo-info{
+  position:absolute;bottom:0;left:0;right:0;z-index:2;
+  padding:24px;
+}
+.hero-photo-name{
+  font-family:var(--font-display);font-weight:700;font-size:1.3rem;
+  margin-bottom:4px;
+}
+.hero-photo-title{
+  font-family:var(--font-mono);font-size:.75rem;color:var(--accent2);
+  letter-spacing:.08em;
+}
+.hero-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--border);border-radius:12px;overflow:hidden;
+  margin-top:16px;
+}
+.hero-stat{
+  background:rgba(13,18,32,.9);
+  padding:14px 12px;text-align:center;
+  backdrop-filter:blur(8px);
+}
+.hero-stat-num{
+  font-family:var(--font-display);font-weight:700;font-size:1.4rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.hero-stat-label{font-family:var(--font-mono);font-size:.65rem;color:var(--muted);letter-spacing:.06em;margin-top:3px}
+
+/* Floating tags */
+.floating-tag{
+  position:absolute;
+  font-family:var(--font-mono);font-size:.7rem;
+  padding:6px 12px;border-radius:100px;
+  border:1px solid;backdrop-filter:blur(8px);
+  animation:float 4s ease-in-out infinite;
+  pointer-events:none;
+}
+.tag-go{top:20px;right:-10px;color:var(--accent2);border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.08);animation-delay:0s}
+.tag-kafka{top:50%;right:-30px;color:var(--orange);border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.08);animation-delay:.8s}
+.tag-jenkins{bottom:120px;left:-20px;color:var(--green);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.08);animation-delay:1.6s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* ── SECTION BASE ───────────────────────────────────────────── */
+section{padding:100px 48px;max-width:1200px;margin:0 auto;position:relative}
+.section-label{
+  font-family:var(--font-mono);font-size:.72rem;color:var(--accent);
+  letter-spacing:.14em;text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.section-label::before{
+  content:'';display:block;width:32px;height:1px;background:var(--accent);
+}
+.section-title{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(2rem,4vw,3.2rem);
+  letter-spacing:-.03em;line-height:1.1;margin-bottom:60px;
+}
+
+/* ── ABOUT ──────────────────────────────────────────────────── */
+#about .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.about-text p{font-size:1rem;line-height:1.85;color:var(--muted);margin-bottom:16px}
+.about-text p strong{color:var(--text)}
+.about-values{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+.value-item{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 20px;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;
+  transition:border-color .3s,transform .3s;
+}
+.value-item:hover{border-color:var(--accent);transform:translateX(6px)}
+.value-icon{font-size:1.3rem}
+.value-text{font-size:.88rem;color:var(--text)}
+.value-sub{font-size:.78rem;color:var(--muted);margin-top:2px;font-family:var(--font-mono)}
+
+.about-right{display:flex;flex-direction:column;gap:16px}
+.info-card{
+  padding:24px;background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;
+}
+.info-card-title{
+  font-family:var(--font-mono);font-size:.72rem;color:var(--accent);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px;
+}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.info-row:last-child{border-bottom:none}
+.info-key{font-size:.82rem;color:var(--muted);font-family:var(--font-mono)}
+.info-val{font-size:.82rem;color:var(--text)}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);margin-right:7px;animation:pulse 2s infinite}
+
+/* ── SKILLS ─────────────────────────────────────────────────── */
+#skills{background:var(--surface);padding:100px 0}
+#skills .inner{max-width:1200px;margin:0 auto;padding:0 48px}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.skill-card{
+  padding:28px;background:var(--bg);
+  border:1px solid var(--border);border-radius:14px;
+  transition:transform .3s,border-color .3s,box-shadow .3s;
+  position:relative;overflow:hidden;
+}
+.skill-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(59,130,246,.06),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.skill-card:hover{transform:translateY(-6px);border-color:rgba(59,130,246,.4);box-shadow:0 20px 48px rgba(0,0,0,.3)}
+.skill-card:hover::before{opacity:1}
+.skill-card-icon{
+  font-size:2rem;margin-bottom:14px;display:block;
+  filter:drop-shadow(0 0 12px rgba(59,130,246,.3));
+}
+.skill-card-title{
+  font-family:var(--font-display);font-weight:700;font-size:1rem;
+  margin-bottom:8px;
+}
+.skill-card-desc{font-size:.82rem;color:var(--muted);line-height:1.65;margin-bottom:16px}
+.skill-tags{display:flex;flex-wrap:wrap;gap:6px}
+.skill-tag{
+  font-family:var(--font-mono);font-size:.68rem;
+  padding:4px 10px;border-radius:4px;
+  background:rgba(59,130,246,.1);color:var(--accent);
+  border:1px solid rgba(59,130,246,.2);
+}
+.skill-tag.green{background:rgba(16,185,129,.1);color:var(--green);border-color:rgba(16,185,129,.2)}
+.skill-tag.purple{background:rgba(139,92,246,.1);color:#a78bfa;border-color:rgba(139,92,246,.2)}
+.skill-tag.orange{background:rgba(249,115,22,.1);color:var(--orange);border-color:rgba(249,115,22,.2)}
+.skill-tag.cyan{background:rgba(6,182,212,.1);color:var(--accent2);border-color:rgba(6,182,212,.2)}
+
+.skill-level{
+  margin-top:14px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;
+}
+.skill-level-bar{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  width:0;transition:width 1.2s cubic-bezier(.16,1,.3,1);
+}
+
+/* Learning section */
+.learning-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:40px}
+.learning-card{
+  padding:16px;background:var(--bg);border:1px dashed var(--border);
+  border-radius:10px;text-align:center;
+  transition:border-color .3s;
+}
+.learning-card:hover{border-color:var(--orange)}
+.learning-card .lc-icon{font-size:1.6rem;margin-bottom:8px;display:block}
+.learning-card .lc-name{font-family:var(--font-mono);font-size:.72rem;color:var(--orange)}
+.learning-card .lc-sub{font-size:.68rem;color:var(--muted);margin-top:3px}
+
+/* ── EXPERIENCE ─────────────────────────────────────────────── */
+.timeline{position:relative;padding-left:32px}
+.timeline::before{
+  content:'';position:absolute;left:7px;top:0;bottom:0;
+  width:1px;background:linear-gradient(180deg,var(--accent),var(--accent3),transparent);
+}
+.timeline-item{position:relative;margin-bottom:56px}
+.timeline-item::before{
+  content:'';position:absolute;left:-28px;top:6px;
+  width:12px;height:12px;border-radius:50%;
+  background:var(--accent);border:2px solid var(--bg);
+  box-shadow:0 0 16px rgba(59,130,246,.5);
+}
+.timeline-date{
+  font-family:var(--font-mono);font-size:.72rem;color:var(--accent);
+  letter-spacing:.08em;margin-bottom:8px;
+}
+.timeline-role{
+  font-family:var(--font-display);font-weight:700;font-size:1.3rem;
+  margin-bottom:4px;
+}
+.timeline-company{
+  font-family:var(--font-mono);font-size:.8rem;color:var(--accent2);
+  margin-bottom:16px;
+}
+.timeline-desc{
+  font-size:.88rem;color:var(--muted);line-height:1.75;
+  margin-bottom:14px;
+}
+.timeline-chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-family:var(--font-mono);font-size:.68rem;
+  padding:4px 10px;border-radius:4px;
+  background:var(--surface2);color:var(--muted);
+  border:1px solid var(--border);
+}
+.timeline-highlights{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;
+}
+.highlight{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:.82rem;color:var(--muted);line-height:1.5;
+}
+.highlight::before{content:'▸';color:var(--accent);flex-shrink:0;margin-top:1px}
+
+/* ── PROJECTS ───────────────────────────────────────────────── */
+#projects{background:var(--surface)}
+#projects .inner{max-width:1200px;margin:0 auto;padding:100px 48px}
+.projects-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.project-card{
+  background:var(--bg);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s;
+  position:relative;
+}
+.project-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.4);border-color:rgba(59,130,246,.4)}
+.project-header{
+  padding:28px 28px 0;display:flex;align-items:flex-start;justify-content:space-between;
+}
+.project-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:16px;
+}
+.project-status{
+  font-family:var(--font-mono);font-size:.65rem;letter-spacing:.08em;
+  padding:4px 10px;border-radius:100px;
+}
+.status-live{color:var(--green);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)}
+.status-prod{color:var(--accent);background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2)}
+.project-body{padding:0 28px 28px}
+.project-name{font-family:var(--font-display);font-weight:700;font-size:1.15rem;margin-bottom:8px}
+.project-desc{font-size:.85rem;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.project-stack{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ── EDUCATION & CERTS ──────────────────────────────────────── */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.edu-card{
+  padding:28px;background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;transition:border-color .3s;
+}
+.edu-card:hover{border-color:var(--accent)}
+.edu-year{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.edu-degree{font-family:var(--font-display);font-weight:700;font-size:1rem;margin-bottom:4px}
+.edu-school{font-size:.85rem;color:var(--accent2)}
+
+.cert-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.cert-card{
+  padding:20px;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;text-align:center;transition:transform .3s,border-color .3s;
+}
+.cert-card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.cert-icon{font-size:1.8rem;margin-bottom:8px}
+.cert-name{font-family:var(--font-display);font-weight:700;font-size:.88rem;margin-bottom:3px}
+.cert-issuer{font-family:var(--font-mono);font-size:.68rem;color:var(--muted)}
+
+/* ── CONTACT ─────────────────────────────────────────────────── */
+#contact{position:relative;overflow:hidden}
+.contact-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba(59,130,246,.06), transparent 70%);
+}
+.contact-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:64px;text-align:center;
+  position:relative;z-index:2;max-width:700px;margin:0 auto;
+}
+.contact-title{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(2rem,4vw,3rem);letter-spacing:-.03em;margin-bottom:16px;
+}
+.contact-sub{color:var(--muted);font-size:.95rem;line-height:1.75;margin-bottom:40px}
+.contact-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:40px}
+.contact-link{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 24px;background:var(--bg);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text);text-decoration:none;font-family:var(--font-mono);font-size:.8rem;
+  transition:border-color .3s,transform .2s,background .3s;
+}
+.contact-link:hover{border-color:var(--accent);background:rgba(59,130,246,.07);transform:translateY(-2px)}
+.contact-email{
+  font-family:var(--font-mono);font-size:.85rem;
+  color:var(--accent);letter-spacing:.02em;
+}
+.open-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 18px;border-radius:100px;
+  background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);
+  font-family:var(--font-mono);font-size:.72rem;color:var(--green);
+  margin-bottom:32px;
+}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+footer{
+  text-align:center;padding:32px 48px;
+  border-top:1px solid var(--border);
+  font-family:var(--font-mono);font-size:.75rem;color:var(--muted);
+}
+
+/* ── SCROLL REVEAL ───────────────────────────────────────────── */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-30px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* stagger children */
+.stagger > *{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.stagger.visible > *:nth-child(1){opacity:1;transform:none;transition-delay:.05s}
+.stagger.visible > *:nth-child(2){opacity:1;transform:none;transition-delay:.15s}
+.stagger.visible > *:nth-child(3){opacity:1;transform:none;transition-delay:.25s}
+.stagger.visible > *:nth-child(4){opacity:1;transform:none;transition-delay:.35s}
+.stagger.visible > *:nth-child(5){opacity:1;transform:none;transition-delay:.45s}
+.stagger.visible > *:nth-child(6){opacity:1;transform:none;transition-delay:.55s}
+.stagger.visible > *:nth-child(7){opacity:1;transform:none;transition-delay:.65s}
+.stagger.visible > *:nth-child(8){opacity:1;transform:none;transition-delay:.75s}
+.stagger.visible > *:nth-child(9){opacity:1;transform:none;transition-delay:.85s}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media(max-width:900px){
+  nav{padding:16px 24px}
+  .nav-links{display:none}
+  .hero-section{padding:120px 24px 60px;min-height:auto}
+  .hero-content{grid-template-columns:1fr;padding-top:0;gap:50px;text-align:center}
+  .hero-left{display:flex;flex-direction:column;align-items:center}
+  .hero-desc{margin-left:auto;margin-right:auto}
+  .hero-actions{justify-content:center}
+  .hero-photo-wrap{order:-1;margin:0 auto;width:100%;max-width:450px}
+  .hero-photo-card img{height:100%}
+  section{padding:70px 24px}
+  .skills-grid{grid-template-columns:1fr 1fr}
+  .learning-grid{grid-template-columns:repeat(3,1fr)}
+  .projects-grid{grid-template-columns:1fr}
+  .edu-grid{grid-template-columns:1fr}
+  .cert-grid{grid-template-columns:repeat(2,1fr)}
+  .about-grid{grid-template-columns:1fr}
+  .contact-card{padding:40px 24px}
+  .timeline-highlights{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">HR.</div>
+  <div class="nav-logo"></div>
+  <ul class="nav-links">
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#skills">Compétences</a></li>
+    <li><a href="#experience">Expérience</a></li>
+    <li><a href="#projects">Projets</a></li>
+    <li><a href="#education">Formation</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Contact</a>
+  <a href="index.html" class="nav-lang">EN</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Disponible pour opportunités
+      </div>
+      <h1 class="hero-title">
+        <span class="line"><span>Hery</span></span>
+        <span class="line"><span>Rasolonjatovo</span></span>
+        <span class="line"><span>Ingénieur Golang</span></span>
+      </h1>
+      <p class="hero-desc">
+        Spécialiste Backend avec <strong>+5 ans d'expérience</strong> dans la création de microservices évolutifs, de pipelines de données temps réel et de systèmes distribués.
+        Expérimenté avec <strong>Apache Kafka</strong>, l'automatisation d'infrastructure et les workflows CI/CD.
+      </p>
+      <div class="hero-actions">
+        <a href="#experience" class="btn-primary">
+          <span>Voir Expérience</span>
+          <span>→</span>
+        </a>
+        <a href="#contact" class="btn-ghost">Me contacter</a>
+      </div>
+    </div>
+
+    <div class="hero-photo-wrap">
+      <span class="floating-tag tag-go">Go 1.22</span>
+      <span class="floating-tag tag-kafka">Apache Kafka</span>
+      <span class="floating-tag tag-jenkins">CI/CD Jenkins</span>
+      <div class="hero-photo-card">
+        <img src="photo/hr.png" alt="Hery Rasolonjatovo"/>
+        <div class="hero-photo-info">
+          <div class="hero-photo-name">Hery Rasolonjatovo</div>
+          <div class="hero-photo-title">Ingénieur Backend Senior · Spécialiste Golang</div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">5+</div>
+          <div class="hero-stat-label">Années d'exp.</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">10+</div>
+          <div class="hero-stat-label">Projets</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">3</div>
+          <div class="hero-stat-label">Entreprises</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">À propos de moi</div>
+  <h2 class="section-title reveal">Qui suis-je</h2>
+  <div class="about-grid">
+    <div class="about-text reveal-left">
+      <p>Je suis un <strong>Ingénieur Backend</strong> basé à Antananarivo, Madagascar, spécialisé en <strong>Go (Golang)</strong> depuis 2021. Je me passionne pour la création de systèmes capables de passer à l'échelle — de l'automatisation d'infrastructure au streaming de données en temps réel avec Kafka.</p>
+      <p>Actuellement chez <strong>PULSE</strong>, j'ai déployé des systèmes en production utilisés par Telma (le plus grand opérateur télécom de Madagascar), gérant des millions d'événements quotidiens. Je cherche activement des opportunités avec des <strong>entreprises technologiques européennes</strong> où je pourrais contribuer à un niveau senior.</p>
+      <p>En dehors du travail, j'approfondis mes compétences en orchestration de conteneurs — Docker, Kubernetes, Terraform et gRPC sont sur ma feuille de route pour 2025.</p>
+      <div class="about-values stagger">
+        <div class="value-item">
+          <span class="value-icon">🚀</span>
+          <div>
+            <div class="value-text">Mentalité axée sur la performance</div>
+            <div class="value-sub">Faible latence · Haut débit · Architecture propre</div>
+          </div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">🔄</span>
+          <div>
+            <div class="value-text">Collaboration Agile & Asynchrone</div>
+            <div class="value-sub">JIRA · Workflows Git · Daily standups</div>
+          </div>
+        </div>
+        <div class="value-item">
+          <span class="value-icon">📈</span>
+          <div>
+            <div class="value-text">Apprentissage continu</div>
+            <div class="value-sub">Actuellement : Kubernetes · Terraform · gRPC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-right reveal-right">
+      <div class="info-card">
+        <div class="info-card-title">Info Rapide</div>
+        <div class="info-row">
+          <span class="info-key">Lieu</span>
+          <span class="info-val">Antananarivo, Madagascar</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Disponibilité</span>
+          <span class="info-val"><span class="status-dot"></span>Ouvert aux offres</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Type de travail</span>
+          <span class="info-val">Télétravail · Sur site (UE)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Langues</span>
+          <span class="info-val">FR · MG</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Stack principale</span>
+          <span class="info-val">Go · Kafka · PostgreSQL</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Diplôme</span>
+          <span class="info-val">Master Informatique — 2020</span>
+        </div>
+      </div>
+      <div class="info-card" style="margin-top:16px">
+        <div class="info-card-title">Langues</div>
+        <div class="info-row"><span class="info-key">Malgache</span><span class="info-val">Langue maternelle</span></div>
+        <div class="info-row"><span class="info-key">Français</span><span class="info-val">Courant (C1)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="padding:100px 0">
+  <div class="inner">
+    <div class="section-label">Expertise technique</div>
+    <h2 class="section-title reveal">Mes outils</h2>
+    <div class="skills-grid stagger">
+      <div class="skill-card">
+        <span class="skill-card-icon">🐹</span>
+        <div class="skill-card-title">Go (Golang)</div>
+        <div class="skill-card-desc">Langage principal depuis 2021. Création de microservices, APIs REST, tâches cron et backends temps réel à l'échelle de la production.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">goroutines</span>
+          <span class="skill-tag">net/http</span>
+          <span class="skill-tag">gorm</span>
+          <span class="skill-tag">gin</span>
+          <span class="skill-tag">Buffalo</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="92%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">⚡</span>
+        <div class="skill-card-title">Apache Kafka</div>
+        <div class="skill-card-desc">Streaming de données temps réel pour la migration KURVE/GRAFIX. Modèles producteur/consommateur, partitionnement et gestion des offsets.</div>
+        <div class="skill-tags">
+          <span class="skill-tag cyan">Producers</span>
+          <span class="skill-tag cyan">Consumers</span>
+          <span class="skill-tag cyan">Topics</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="78%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">🔧</span>
+        <div class="skill-card-title">DevOps & CI/CD</div>
+        <div class="skill-card-desc">Pipelines automatisés avec Jenkins. Provisionning d'infrastructure, automatisation de VM via API et administration de serveurs Linux.</div>
+        <div class="skill-tags">
+          <span class="skill-tag green">Jenkins</span>
+          <span class="skill-tag green">Linux</span>
+          <span class="skill-tag green">GitLab CI</span>
+          <span class="skill-tag green">CI/CD</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="75%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">🗄️</span>
+        <div class="skill-card-title">Bases de données</div>
+        <div class="skill-card-desc">Conception et optimisation de BDD relationnelles. Requêtes complexes, procédures stockées, triggers, migrations de schémas et automatisation de rapports.</div>
+        <div class="skill-tags">
+          <span class="skill-tag purple">PostgreSQL</span>
+          <span class="skill-tag purple">MySQL</span>
+          <span class="skill-tag purple">Oracle</span>
+          <span class="skill-tag purple">Procédures stockées</span>
+          <span class="skill-tag purple">Indexation</span>
+          <span class="skill-tag purple">Triggers</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="85%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">🌐</span>
+        <div class="skill-card-title">Web & APIs</div>
+        <div class="skill-card-desc">Conception d'API REST et GraphQL performantes, intégration WebSocket pour événements en direct. Expérience Frontend avec Angular et JavaScript.</div>
+        <div class="skill-tags">
+          <span class="skill-tag orange">REST</span>
+          <span class="skill-tag orange">GraphQL</span>
+          <span class="skill-tag orange">WebSocket</span>
+          <span class="skill-tag orange">Angular</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="80%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">📐</span>
+        <div class="skill-card-title">Architecture</div>
+        <div class="skill-card-desc">Microservices, conception événementielle, modélisation MERISE/UML. Gestion de projet Agile/Scrum avec JIRA et Trello.</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Microservices</span>
+          <span class="skill-tag">MERISE</span>
+          <span class="skill-tag">UML</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="82%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">🐳</span>
+        <div class="skill-card-title">Docker</div>
+        <div class="skill-card-desc">Conteneurisation de microservices Go. Création de builds multi-étapes optimisés et gestion d'environnements avec Docker Compose.</div>
+        <div class="skill-tags">
+          <span class="skill-tag cyan">Conteneurs</span>
+          <span class="skill-tag cyan">Multi-stage</span>
+          <span class="skill-tag cyan">Compose</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="75%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">🌿</span>
+        <div class="skill-card-title">GitFlow</div>
+        <div class="skill-card-desc">Workflows de contrôle de version avancés. Gestion des branches, versions et correctifs pour maintenir la stabilité du code.</div>
+        <div class="skill-tags">
+          <span class="skill-tag green">Branching</span>
+          <span class="skill-tag green">Merge Requests</span>
+          <span class="skill-tag green">Code Review</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="88%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-card-icon">🏃</span>
+        <div class="skill-card-title">Agile (Scrum)</div>
+        <div class="skill-card-desc">Collaboration au sein d'équipes dynamiques. Sprint planning, daily stand-ups et rétrospectives avec Jira et Trello.</div>
+        <div class="skill-tags">
+          <span class="skill-tag purple">Scrum</span>
+          <span class="skill-tag purple">Jira</span>
+          <span class="skill-tag purple">Kanban</span>
+        </div>
+        <div class="skill-level"><div class="skill-level-bar" data-width="90%"></div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:60px">
+      <div class="section-label" style="margin-bottom:12px">En apprentissage</div>
+      <div class="learning-grid stagger">
+        <div class="learning-card">
+          <span class="lc-icon">🐳</span>
+          <div class="lc-name">Docker & K8s</div>
+          <div class="lc-sub">Container orchestration</div>
+        </div>
+        <div class="learning-card">
+          <span class="lc-icon">🏗️</span>
+          <div class="lc-name">Terraform</div>
+          <div class="lc-sub">Infrastructure as Code</div>
+        </div>
+        <div class="learning-card">
+          <span class="lc-icon">☁️</span>
+          <div class="lc-name">AWS / GCP</div>
+          <div class="lc-sub">Cloud fundamentals</div>
+        </div>
+        <div class="learning-card">
+          <span class="lc-icon">🔗</span>
+          <div class="lc-name">gRPC</div>
+          <div class="lc-sub">Protobuf & streaming</div>
+        </div>
+        <div class="learning-card">
+          <span class="lc-icon">🌊</span>
+          <div class="lc-name">Kafka Streams</div>
+          <div class="lc-sub">KSQL & advanced patterns</div>
+        </div>
+        <div class="learning-card">
+          <span class="lc-icon">⚙️</span>
+          <div class="lc-name">Ansible</div>
+          <div class="lc-sub">Gestion de configuration</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Carrière</div>
+  <h2 class="section-title reveal">Expérience Professionnelle</h2>
+  <div class="timeline">
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">Mars 2021 — Aujourd'hui · 4 ans</div>
+      <div class="timeline-role">Ingénieur Logiciel — Golang</div>
+      <div class="timeline-company">PULSE · CDI · Antananarivo, Madagascar</div>
+      <div class="timeline-desc">Ingénieur backend principal pour Telma (Télécom #1 à Madagascar). Développement et maintenance de systèmes critiques gérant le reporting quotidien, l'automatisation de l'infrastructure et la surveillance en temps réel.</div>
+      <div class="timeline-highlights">
+        <div class="highlight">EasyProd : service de déclenchement cron intégré à l'orchestration VTOM</div>
+        <div class="highlight">PROVISION INFRA : création automatisée de VM via API d'infrastructure</div>
+        <div class="highlight">Migration Kafka : pipeline temps réel pour les données KURVE/GRAFIX</div>
+        <div class="highlight">Module WebSocket pour le streaming d'événements en direct</div>
+        <div class="highlight">DAILY REPORTING : génération et envoi automatisés de rapports</div>
+        <div class="highlight">Gestionnaire d'alarmes : alertes SMS sur erreurs critiques de l'app GHOST</div>
+      </div>
+      <div class="timeline-chips" style="margin-top:16px">
+        <span class="chip">Go</span>
+        <span class="chip">Apache Kafka</span>
+        <span class="chip">PostgreSQL</span>
+        <span class="chip">Jenkins</span>
+        <span class="chip">WebSocket</span>
+        <span class="chip">Linux</span>
+        <span class="chip">VTOM</span>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">Mars 2020 — Mars 2021 · 1 an</div>
+      <div class="timeline-role">Développeur Full-Stack</div>
+      <div class="timeline-company">DEVINBOX · CDI · Antananarivo, Madagascar</div>
+      <div class="timeline-desc">Direction du développement backend pour des applications d'entreprise internes. Collaboration étroite avec les chefs de projet pour livrer dans les délais.</div>
+      <div class="timeline-highlights">
+        <div class="highlight">Système de gestion scolaire : inscriptions, notes, bulletins automatisés</div>
+        <div class="highlight">Suivi des profits et pertes avec graphiques en direct et tableau de bord statistique</div>
+      </div>
+      <div class="timeline-chips" style="margin-top:16px">
+        <span class="chip">PHP</span>
+        <span class="chip">CodeIgniter</span>
+        <span class="chip">Angular</span>
+        <span class="chip">MySQL</span>
+        <span class="chip">Bootstrap</span>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">Octobre 2019 — Avril 2020</div>
+      <div class="timeline-role">Stagiaire Développeur d'Applications</div>
+      <div class="timeline-company">INGENOSYA · Antananarivo, Madagascar</div>
+      <div class="timeline-desc">Développement de modules clés pour l'ARMP (Autorité de Régulation des Marchés Publics), incluant la gestion de dossiers électroniques et systèmes d'avis d'appel d'offres.</div>
+      <div class="timeline-chips" style="margin-top:12px">
+        <span class="chip">PHP</span><span class="chip">JavaScript</span><span class="chip">Oracle</span>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="timeline-date">Avril 2019 — Juillet 2019</div>
+      <div class="timeline-role">Stagiaire Développeur d'Applications</div>
+      <div class="timeline-company">BNI Madagascar · Antananarivo, Madagascar</div>
+      <div class="timeline-desc">Maintenance et refonte de ORDRE OPE pour DOCUBASE. Création du module de gestion des utilisateurs.</div>
+      <div class="timeline-chips" style="margin-top:12px">
+        <span class="chip">PHP</span><span class="chip">SQL</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="padding:100px 0">
+  <div class="inner">
+    <div class="section-label">Projets clés</div>
+    <h2 class="section-title reveal">Mes réalisations</h2>
+    <div class="projects-grid stagger">
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon" style="background:rgba(6,182,212,.1)">⚡</div>
+          <span class="project-status status-prod">Production</span>
+        </div>
+        <div class="project-body">
+          <div class="project-name">EasyProd — Planificateur de Tâches</div>
+          <div class="project-desc">Service de déclenchement cron à la demande et planifié construit en Go, intégré à la plateforme d'orchestration VTOM. Permet aux clients de lancer des tâches via API ou planning. Utilisé quotidiennement dans les opérations de Telma.</div>
+          <div class="project-stack">
+            <span class="skill-tag">Go</span><span class="skill-tag cyan">VTOM</span><span class="skill-tag green">REST API</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon" style="background:rgba(249,115,22,.1)">🌊</div>
+          <span class="project-status status-live">En Ligne</span>
+        </div>
+        <div class="project-body">
+          <div class="project-name">Pipeline de Données Kafka</div>
+          <div class="project-desc">Migration de données temps réel des systèmes KURVE/GRAFIX utilisant Apache Kafka. Architecture producteur/consommateur gérant les transferts de données en direct entre systèmes legacy et modernes à grande échelle.</div>
+          <div class="project-stack">
+            <span class="skill-tag">Go</span><span class="skill-tag cyan">Apache Kafka</span><span class="skill-tag purple">PostgreSQL</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon" style="background:rgba(16,185,129,.1)">🖥️</div>
+          <span class="project-status status-prod">Production</span>
+        </div>
+        <div class="project-body">
+          <div class="project-name">PROVISION INFRA</div>
+          <div class="project-desc">Système de provisionning automatisé de VM. Expose une API propre pour créer et configurer des machines virtuelles à la demande, éliminant la configuration manuelle pour l'équipe ops.</div>
+          <div class="project-stack">
+            <span class="skill-tag">Go</span><span class="skill-tag green">Linux</span><span class="skill-tag green">Jenkins</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon" style="background:rgba(139,92,246,.1)">📊</div>
+          <span class="project-status status-live">En Ligne</span>
+        </div>
+        <div class="project-body">
+          <div class="project-name">MONITORING + Gestion d'Alarmes</div>
+          <div class="project-desc">Tableau de bord de surveillance VPN et Nœuds en temps réel avec mises à jour WebSocket. Le gestionnaire d'alarmes envoie des notifications SMS sur les erreurs critiques de l'application GHOST.</div>
+          <div class="project-stack">
+            <span class="skill-tag">Go</span><span class="skill-tag orange">WebSocket</span><span class="skill-tag purple">SMS API</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">Formation</div>
+  <h2 class="section-title reveal">Diplômes & Certifications</h2>
+  <div class="edu-grid stagger">
+    <div class="edu-card">
+      <div class="edu-year">2020</div>
+      <div class="edu-degree">Master en Informatique</div>
+      <div class="edu-school">Bases de données & Génie Logiciel · CNTMAD Ankadifotsy</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2017</div>
+      <div class="edu-degree">Licence en Informatique</div>
+      <div class="edu-school">Informatique · CNTMAD Ankadifotsy</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-year">2013</div>
+      <div class="edu-degree">Baccalauréat — Série D</div>
+      <div class="edu-school">Saint Louis Ambositra</div>
+    </div>
+  </div>
+
+  <div class="cert-grid stagger" style="margin-top:40px">
+    <div class="cert-card">
+      <div class="cert-icon">🐹</div>
+      <div class="cert-name">Golang</div>
+      <div class="cert-issuer">MyGreatLearning</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🐘</div>
+      <div class="cert-name">PHP</div>
+      <div class="cert-issuer">MyGreatLearning</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🐧</div>
+      <div class="cert-name">Linux</div>
+      <div class="cert-issuer">MyGreatLearning</div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-icon">🏷️</div>
+      <div class="cert-name">HTML Tags</div>
+      <div class="cert-issuer">MyGreatLearning</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-bg"></div>
+  <div class="contact-card reveal">
+    <div class="open-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);display:inline-block;animation:pulse 2s infinite"></span>
+      Ouvert aux opportunités en Europe
+    </div>
+    <div class="contact-title">Construisons quelque chose de<br><span style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">grand ensemble</span></div>
+    <div class="contact-sub">Je cherche activement des postes d'Ingénieur Backend / Golang en Europe.<br>Télétravail ou relocation — Je suis flexible. Discutons-en.</div>
+    <div class="contact-links">
+      <a class="contact-link" href="mailto:rasolonjatovohery0011@gmail.com">
+        <span>✉</span><span>rasolonjatovohery0011@gmail.com</span>
+      </a>
+      <a class="contact-link" href="tel:+261340805261">
+        <span>📞</span><span>+261 34 08 052 61</span>
+      </a>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:.78rem;color:var(--muted)">
+      Basé à Madagascar · Disponible immédiatement · Français & Anglais courants
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Hery Rasolonjatovo</span>
+  &nbsp;·&nbsp;
+  <span style="color:var(--accent)">Ingénieur Golang</span>
+  &nbsp;·&nbsp;
+  <span>Conçu avec HTML & CSS</span>
+</footer>
+
+<script>
+// ── CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*.12; ry+=(my-ry)*.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.skill-card,.project-card,.value-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.width='16px'; cursor.style.height='16px';
+    ring.style.width='52px'; ring.style.height='52px';
+    ring.style.borderColor='rgba(59,130,246,.8)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.width='10px'; cursor.style.height='10px';
+    ring.style.width='36px'; ring.style.height='36px';
+    ring.style.borderColor='rgba(59,130,246,.5)';
+  });
+});
+
+// ── NAV SCROLL
+const nav = document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── SCROLL REVEAL
+const revealEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.stagger');
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }
+  });
+},{threshold:.12});
+revealEls.forEach(el=>obs.observe(el));
+
+// ── SKILL BARS
+const barObs = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.skill-level-bar').forEach(bar=>{
+        bar.style.width = bar.dataset.width;
+      });
+      barObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('.skill-card').forEach(c=>barObs.observe(c));
+
+// ── TYPEWRITER for hero subtitle
+const words = ['Ingénieur Golang','Spécialiste Backend','CI/CD','Architecte API'];
+let wi=0, ci=0, deleting=false;
+const el = document.querySelector('.hero-title .line:nth-child(3) span');
+function type(){
+  if(!el) return;
+  const w = words[wi];
+  if(deleting){ el.textContent = w.slice(0,--ci); }
+  else { el.textContent = w.slice(0,++ci); }
+  if(!deleting && ci===w.length){ setTimeout(()=>deleting=true, 2000); }
+  if(deleting && ci===0){ deleting=false; wi=(wi+1)%words.length; }
+  setTimeout(type, deleting?60:100);
+}
+setTimeout(type, 2200);
+</script>
+</body>
+</html>
