@@ -1,17 +1,14 @@
 apiVersion: v1
 kind: Service
-
 metadata:
   name: login-service
   namespace: login-k8s
-
 spec:
-  type: ClusterIP
-
+  type: NodePort
   selector:
     app: login
-
   ports:
     - protocol: TCP
       port: 80
       targetPort: 80
+      nodePort: 30080
