@@ -1,0 +1,32 @@
+DÉVELOPPEMENT
+  Modification du code
+  Push sur la branche master
+          │
+          ▼
+GITHUB ACTIONS — job Build (runner GitHub)
+  Récupère le dépôt
+  Construit l’image avec le Dockerfile
+  Publie sur Docker Hub :
+    hery0011/login-k8s:latest
+    hery0011/login-k8s:<SHA du commit>
+          │
+          ▼
+GITHUB ACTIONS — job Deploy (runner auto-hébergé sur ton ordinateur)
+  Applique les manifestes Kubernetes
+  Configure le Deployment avec l’image <SHA du commit>
+  Attend la fin du rollout
+          │
+          ▼
+MINIKUBE LOCAL — namespace login-k8s
+  Deployment : 2 Pods
+  Service : login-service, port 80
+  Ingress NGINX : login.local/
+          ▲
+          │
+NAVIGATEUR
+  http://login.local
+    → /etc/hosts traduit login.local en 192.168.49.2
+    → Ingress NGINX
+    → login-service
+    → l’un des Pods
+    → NGINX sert la page HTML
