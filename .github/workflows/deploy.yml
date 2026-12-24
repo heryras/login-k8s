@@ -1,4 +1,4 @@
-name: CI-CD Kubernetes
+name: CI-CD Docker VM
 
 on:
   push:
@@ -32,23 +32,33 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/login-k8s:${{ github.sha }}
 
   deploy:
-    name: Deploy to Minikube
+    name: Deploy to VM
     runs-on: [self-hosted, linux, x64]
     needs: build
 
     steps:
-      - name: Update Kubernetes Deployment
-        run: |
-          kubectl set image deployment/login-deployment \
-            login=${{ secrets.DOCKERHUB_USERNAME }}/login-k8s:${{ github.sha }} \
-            -n login-k8s
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Check Deployment
+      - name: Deploy Docker container
         run: |
-          kubectl rollout status deployment/login-deployment \
-            -n login-k8s \
-            --timeout=120s
+          IMAGE="${{ secrets.DOCKERHUB_USERNAME }}/login-k8s:${{ github.sha }}"
+          docker pull "$IMAGE"
 
-      - name: Display Pods
-        run: |
-          kubectl get pods -n login-k8s
+          if docker container inspect login-k8s >/dev/null 2>&1; then
+            docker container rm --force login-k8s
+          fi
+
+          docker run --detach \
+            --name login-k8s \
+            --restart unless-stopped \
+            --publish 80:80 \
+            "$IMAGE"
+
+          if [ "$(docker inspect --format='{{.State.Running}}' login-k8s)" != "true" ]; then
+            docker logs login-k8s
+            exit 1
+          fi
