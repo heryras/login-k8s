@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: login
-          image: login-k8s:v1
+          image: hery0011/login-k8s:latest
 
           imagePullPolicy: IfNotPresent
 
