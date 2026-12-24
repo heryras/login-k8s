@@ -33,7 +33,7 @@ jobs:
 
   deploy:
     name: Deploy to local Kubernetes
-    runs-on: [self-hosted, linux, x64, local-k8s]
+    runs-on: [self-hosted, linux, x64]
     needs: build
 
     steps:
